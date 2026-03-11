@@ -1,3 +1,29 @@
+import { createAgent } from "./agent";
+import { input } from "@inquirer/prompts";
+
+const agent = createAgent();
+
+const main = (async () => {
+  let query = await input({ message: "You: " });
+
+  while (true) {
+    const response = agent.query({ message: query });
+
+    while (true) {
+      const message = await response.next();
+      if (message.done) break;
+      if (message.value.type === "content_block_delta") {
+        if (message.value.delta.type === "text_delta") {
+          process.stdout.write(message.value.delta.text);
+        }
+      }
+    }
+
+    console.log();
+    query = await input({ message: "You: " });
+  }
+})();
+
 /**
  * AI Agent from Scratch
  *
